@@ -1,0 +1,6 @@
+{
+  "name": "B2B2C Marketplace",
+  "description": "Zero-clutter multi-tenant service marketplace with real-time tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
