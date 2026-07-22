@@ -1,21 +1,12 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut as firebaseSignOut, onAuthStateChanged, sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, signInAnonymously } from "firebase/auth";
-import { getFirestore, doc, setDoc, getDoc, collection, query, where, onSnapshot, updateDoc, addDoc, serverTimestamp, orderBy } from "firebase/firestore";
+import { getFirestore, initializeFirestore, doc, setDoc, getDoc, deleteDoc, collection, query, where, onSnapshot, updateDoc, addDoc, serverTimestamp, orderBy } from "firebase/firestore";
+import appletConfig from "../firebase-applet-config.json";
 
-let config;
-try {
-  config = require('../firebase-applet-config.json');
-} catch (e) {
-  config = {
-    apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "dummy",
-    authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "dummy",
-    projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "gen-lang-client-0325802884",
-    storageBucket: "dummy",
-    messagingSenderId: "dummy",
-    appId: "dummy",
-    firestoreDatabaseId: "ai-studio-60f2ea55-2001-4229-85c5-a48de14e824e"
-  };
-}
+const config = {
+  ...appletConfig,
+  firestoreDatabaseId: "ai-studio-60f2ea55-2001-4229-85c5-a48de14e824e"
+};
 
 const firebaseConfig = {
   apiKey: config.apiKey,
@@ -29,7 +20,7 @@ const firebaseConfig = {
 
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 const auth = getAuth(app);
-const db = getFirestore(app);
+const db = initializeFirestore(app, { experimentalForceLongPolling: true });
 
 if (config.firestoreDatabaseId) {
     (db as any)._databaseId = {
@@ -46,4 +37,4 @@ googleProvider.addScope('https://www.googleapis.com/auth/chat.spaces');
 googleProvider.addScope('https://www.googleapis.com/auth/chat.messages');
 googleProvider.addScope('https://www.googleapis.com/auth/contacts');
 
-export { sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, signInAnonymously, app, auth, db, googleProvider, signInWithPopup, firebaseSignOut, onAuthStateChanged, doc, setDoc, getDoc, collection, query, where, onSnapshot, updateDoc, addDoc, serverTimestamp, orderBy };
+export { sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, signInAnonymously, app, auth, db, googleProvider, signInWithPopup, firebaseSignOut, onAuthStateChanged, doc, setDoc, getDoc, deleteDoc, collection, query, where, onSnapshot, updateDoc, addDoc, serverTimestamp, orderBy };

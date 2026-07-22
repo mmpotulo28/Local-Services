@@ -50,7 +50,7 @@ export default function GeminiChatbot() {
       </button>
 
       {isOpen && (
-        <div className="absolute inset-0 z-50 bg-[var(--bg)] flex flex-col animate-in slide-in-from-bottom-8 duration-300 shadow-2xl">
+        <div className="absolute inset-0 md:inset-auto md:bottom-20 md:right-6 md:w-96 md:h-[500px] md:rounded-[20px] md:border md:border-[var(--border)] z-50 bg-[var(--bg)] flex flex-col animate-in slide-in-from-bottom-8 duration-300 shadow-2xl overflow-hidden">
           <div className="px-4 pt-6 pb-3 border-b border-[var(--border)] bg-[var(--card)] flex justify-between items-center flex-shrink-0">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[var(--emerald)]" />

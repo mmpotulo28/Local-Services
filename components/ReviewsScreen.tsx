@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Service } from '@/lib/data';
-import { ChevronLeft, Star, ThumbsUp, ThumbsDown, Sparkles, Loader2 } from 'lucide-react';
+import { ChevronLeft, Star, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { useAuthStore } from '@/lib/store';
 import { db, doc, onSnapshot, setDoc, getDoc } from '@/lib/firebase';
 
@@ -101,32 +101,6 @@ const ReviewCard = ({ review, serviceId }: { review: any, serviceId: string }) =
 };
 
 export default function ReviewsScreen({ service, onBack }: Props) {
-  const [aiSummary, setAiSummary] = useState<string | null>(null);
-  const [loadingSummary, setLoadingSummary] = useState(false);
-
-  useEffect(() => {
-    const fetchSummary = async () => {
-      try {
-        setLoadingSummary(true);
-        const res = await fetch('/api/reviews/summarize', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ serviceId: service.id })
-        });
-        const data = await res.json();
-        if (data.summary) {
-          setAiSummary(data.summary);
-        }
-      } catch (e) {
-        console.error("Failed to fetch AI summary", e);
-      } finally {
-        setLoadingSummary(false);
-      }
-    };
-    
-    fetchSummary();
-  }, [service.id]);
-
   return (
     <div className="flex-1 flex flex-col bg-[var(--bg)] overflow-hidden relative">
       <div className="px-5 pt-8 pb-4 bg-white flex items-center gap-4 flex-shrink-0 z-20 sticky top-0 shadow-sm border-b border-[var(--border)]">
@@ -167,26 +141,6 @@ export default function ReviewsScreen({ service, onBack }: Props) {
         </div>
 
         <div className="p-5">
-          <div className="bg-gradient-to-br from-indigo-50 to-purple-50 border border-indigo-100 rounded-[16px] p-5 shadow-sm mb-6 relative overflow-hidden">
-            <div className="absolute -top-4 -right-4 w-16 h-16 bg-gradient-to-br from-indigo-200/50 to-purple-200/50 rounded-full blur-xl pointer-events-none" />
-            <div className="flex items-center gap-2 mb-3">
-              <div className="w-7 h-7 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600">
-                <Sparkles className="w-4 h-4" />
-              </div>
-              <h3 className="text-[14px] font-[800] text-indigo-900 tracking-tight">AI Review Summary</h3>
-            </div>
-            {loadingSummary ? (
-              <div className="flex items-center gap-2 text-[13px] text-indigo-600/70 py-2">
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Analyzing {service.reviewsCount} reviews...</span>
-              </div>
-            ) : (
-              <p className="text-[13px] leading-relaxed text-indigo-900/80 font-[500] relative z-10">
-                {aiSummary || "Summary unavailable at this time."}
-              </p>
-            )}
-          </div>
-
           <div className="flex flex-col gap-4">
             {service.reviews.map(review => (
               <ReviewCard key={review.id} review={review} serviceId={service.id} />

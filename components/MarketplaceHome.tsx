@@ -130,9 +130,36 @@ export default function MarketplaceHome({ isPending }: { isPending: boolean }) {
       );
     }
 
+    if (activeTab === 'settings') {
+      return (
+        <div className="flex-1 flex flex-col p-6 items-center justify-center bg-[var(--bg)]">
+          <div className="w-20 h-20 bg-gray-200 rounded-full mb-4 flex items-center justify-center overflow-hidden">
+            {user?.photoURL ? (
+              <img src={user.photoURL} alt="" className="w-full h-full object-cover" />
+            ) : (
+              <UserCircle className="w-10 h-10 text-gray-400" />
+            )}
+          </div>
+          <h2 className="text-xl font-[800] mb-2">{user?.displayName || 'Guest User'}</h2>
+          <p className="text-sm text-gray-500 mb-8">{user?.email || 'Anonymous session'}</p>
+          
+          <button 
+            onClick={() => {
+              if (window.confirm('Log out?')) {
+                logout();
+              }
+            }}
+            className="px-8 py-3 bg-zinc-900 text-white rounded-full font-bold shadow-md w-full max-w-[200px]"
+          >
+            Sign Out
+          </button>
+        </div>
+      );
+    }
+
     return (
       <div className="flex-1 flex flex-col bg-[var(--bg)] overflow-hidden relative">
-        <div className="px-5 pt-8 pb-4 bg-white flex justify-between items-center flex-shrink-0 z-20 sticky top-0 shadow-sm">
+        <div className="px-5 md:px-10 pt-8 md:pt-10 pb-4 md:pb-6 bg-white flex justify-between items-center flex-shrink-0 z-20 sticky top-0 shadow-sm">
           <div>
             <h1 className="text-[22px] font-[800] m-0 tracking-tight text-[var(--zinc-900)]">
               {activeTab === 'saved' ? 'Saved' : 'Discover'}
@@ -169,7 +196,7 @@ export default function MarketplaceHome({ isPending }: { isPending: boolean }) {
         )}
 
         <div className="flex-1 overflow-y-auto pb-24">
-          <div className="px-5 pt-2">
+          <div className="px-5 md:px-10 pt-2">
             <div className="bg-white border border-[var(--border)] rounded-[14px] px-4 py-3 text-[14px] text-[var(--zinc-500)] mb-6 shadow-sm flex items-center gap-3">
               <Search className="w-4 h-4 text-[var(--zinc-400)]" />
               <input 
@@ -182,7 +209,7 @@ export default function MarketplaceHome({ isPending }: { isPending: boolean }) {
             </div>
             
             {activeTab !== 'saved' && (
-              <div className="flex overflow-x-auto gap-3 mb-6 pb-2 -mx-5 px-5 scrollbar-hide">
+              <div className="flex flex-nowrap md:flex-wrap overflow-x-auto md:overflow-x-visible gap-3 md:gap-4 mb-6 pb-2 -mx-5 md:mx-0 px-5 md:px-0 scrollbar-hide">
                 <div 
                   className="flex flex-col items-center gap-2 flex-shrink-0 cursor-pointer"
                   onClick={() => setActiveCategory(null)}
@@ -213,7 +240,7 @@ export default function MarketplaceHome({ isPending }: { isPending: boolean }) {
               </h2>
             </div>
 
-            <div className="flex flex-col gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredServices.length === 0 ? (
                 <div className="text-center py-10 text-[var(--zinc-500)] text-[14px]">
                   No services found.

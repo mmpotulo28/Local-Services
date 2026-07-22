@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { User, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { User, GoogleAuthProvider, signInWithPopup, linkWithPopup, signInWithCredential } from 'firebase/auth';
 import { auth, googleProvider, db, doc, getDoc, setDoc, onAuthStateChanged, sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, signInAnonymously } from './firebase';
 
 interface AuthState {
@@ -9,6 +9,7 @@ interface AuthState {
   isInitializing: boolean;
   isGuest: boolean;
   showAuthModal: boolean;
+  showUpgradeModal: boolean;
   login: () => Promise<void>;
   sendMagicLink: (email: string) => Promise<void>;
   checkMagicLink: () => Promise<void>;
@@ -17,6 +18,7 @@ interface AuthState {
   initialize: () => void;
   continueAsGuest: () => Promise<void>;
   setShowAuthModal: (show: boolean) => void;
+  setShowUpgradeModal: (show: boolean) => void;
 }
 
 const handleUserDoc = async (user: User) => {
@@ -46,6 +48,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   isInitializing: true,
   isGuest: false,
   showAuthModal: false,
+  showUpgradeModal: false,
   
   continueAsGuest: async () => {
     try {
@@ -57,11 +60,33 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
   setShowAuthModal: (show) => set({ showAuthModal: show }),
+  setShowUpgradeModal: (show) => set({ showUpgradeModal: show }),
+
 
   login: async () => {
     try {
-      const result = await signInWithPopup(auth, googleProvider);
+      const currentUser = auth.currentUser;
+      let result;
+      if (currentUser && currentUser.isAnonymous) {
+        try {
+          result = await linkWithPopup(currentUser, googleProvider);
+        } catch (error: any) {
+          if (error.code === 'auth/credential-already-in-use') {
+            const credential = GoogleAuthProvider.credentialFromError(error);
+            if (credential) {
+              result = await signInWithCredential(auth, credential);
+            } else {
+              result = await signInWithPopup(auth, googleProvider);
+            }
+          } else {
+            throw error;
+          }
+        }
+      } else {
+        result = await signInWithPopup(auth, googleProvider);
+      }
       const credential = GoogleAuthProvider.credentialFromResult(result);
+
       const token = credential?.accessToken || null;
       
       const user = result.user;
@@ -116,20 +141,24 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   initialize: () => {
     onAuthStateChanged(auth, async (user) => {
       if (user) {
-        try {
-          const userRef = doc(db, 'users', user.uid);
-          const userSnap = await getDoc(userRef);
-          let ficaStatus: 'NOT_STARTED' | 'PENDING' | 'APPROVED' = 'NOT_STARTED';
-          if (userSnap.exists()) {
-            ficaStatus = userSnap.data().ficaStatus || 'NOT_STARTED';
+        if (user.isAnonymous) {
+          set({ user, isGuest: true, ficaStatus: 'NOT_STARTED', isInitializing: false });
+        } else {
+          try {
+            const userRef = doc(db, 'users', user.uid);
+            const userSnap = await getDoc(userRef);
+            let ficaStatus: 'NOT_STARTED' | 'PENDING' | 'APPROVED' = 'NOT_STARTED';
+            if (userSnap.exists()) {
+              ficaStatus = userSnap.data().ficaStatus || 'NOT_STARTED';
+            }
+            set({ user, isGuest: false, ficaStatus, isInitializing: false });
+          } catch (e) {
+            console.error("Failed to load user profile:", e);
+            set({ user, isGuest: false, ficaStatus: 'NOT_STARTED', isInitializing: false });
           }
-          set({ user, ficaStatus, isInitializing: false });
-        } catch (e) {
-          console.error("Failed to load user profile:", e);
-          set({ user, ficaStatus: 'NOT_STARTED', isInitializing: false });
         }
       } else {
-        set({ user: null, isInitializing: false, accessToken: null, ficaStatus: 'NOT_STARTED' });
+        set({ user: null, isInitializing: false, accessToken: null, ficaStatus: 'NOT_STARTED', isGuest: false });
       }
     });
   }

@@ -16,8 +16,10 @@ export default function MobileLayout({ children }: { children: React.ReactNode }
   }
 
   return (
-    <div className="h-full bg-[var(--bg)] flex flex-col mx-auto max-w-md w-full relative border-x border-[var(--border)] overflow-hidden">
-      {children}
+    <div className="min-h-screen bg-slate-50 flex flex-col w-full relative">
+      <div className="flex-1 flex flex-col mx-auto w-full max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl md:my-6 md:bg-white md:rounded-[24px] md:shadow-xl md:border md:border-[var(--border)] relative overflow-hidden transition-all duration-300 min-h-[100vh] md:min-h-[90vh]">
+        {children}
+      </div>
     </div>
   );
 }

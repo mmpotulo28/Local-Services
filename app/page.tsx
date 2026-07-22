@@ -4,11 +4,12 @@ import MobileLayout from '@/components/MobileLayout';
 import GatewayScreen from '@/components/GatewayScreen';
 import FicaUploadScreen from '@/components/FicaUploadScreen';
 import MarketplaceHome from '@/components/MarketplaceHome';
+import UpgradeAccountModal from '@/components/UpgradeAccountModal';
 import { useAuthStore } from '@/lib/store';
 import { AnimatePresence } from 'framer-motion';
 
 export default function Page() {
-  const { user, ficaStatus, isGuest, showAuthModal, setShowAuthModal, initialize } = useAuthStore();
+  const { user, ficaStatus, isGuest, showAuthModal, setShowAuthModal, initialize, showUpgradeModal } = useAuthStore();
 
   useEffect(() => {
     initialize();
@@ -16,12 +17,12 @@ export default function Page() {
 
   return (
     <MobileLayout>
-      {!user && !isGuest ? (
+      {!user ? (
         <GatewayScreen />
-      ) : user && ficaStatus === 'NOT_STARTED' ? (
+      ) : user && !isGuest && ficaStatus === 'NOT_STARTED' ? (
         <FicaUploadScreen />
       ) : (
-        <MarketplaceHome isPending={user ? ficaStatus === 'PENDING' : false} />
+        <MarketplaceHome isPending={user && !isGuest ? ficaStatus === 'PENDING' : false} />
       )}
 
       {showAuthModal && (
@@ -30,6 +31,8 @@ export default function Page() {
           onClose={() => setShowAuthModal(false)} 
         />
       )}
+      
+      <UpgradeAccountModal />
     </MobileLayout>
   );
 }
